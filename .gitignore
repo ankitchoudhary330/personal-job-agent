@@ -1,0 +1,36 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+
+# Secrets — never commit
+.env
+profile.json
+
+# Browser session data
+data/naukri_session/
+
+# Generated outputs
+data/applications/tracker.json
+data/resumes/
+data/cover_letters/
+
+# macOS
+.DS_Store
+.AppleDouble
+
+# Kiro IDE
+.kiro/
+
+# Logs
+*.log
+nohup.out
+
+# lijs LinkedIn session
+~/.lijs/

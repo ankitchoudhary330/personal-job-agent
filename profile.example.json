@@ -1,0 +1,68 @@
+{
+  "name": "Your Name",
+  "email": "you@email.com",
+  "phone": "+91 9999999999",
+  "location": "City, India",
+  "linkedin": "https://linkedin.com/in/your-profile",
+  "github": "https://github.com/yourusername",
+  "youtube": "",
+  "portfolio": "",
+
+  "current_title": "Senior Software Engineer",
+  "years_experience": 5,
+
+  "skills": [
+    "Node.js", "TypeScript", "Express.js", "Python", "FastAPI",
+    "React.js", "React Native", "JavaScript", "PostgreSQL", "MongoDB",
+    "Redis", "AWS", "Docker", "GitLab CI/CD", "JWT", "OAuth 2.0"
+  ],
+
+  "target_roles": [
+    "Senior Full-Stack Developer",
+    "Senior Backend Engineer",
+    "Senior React Native Developer",
+    "Senior Software Engineer"
+  ],
+
+  "job_preferences": {
+    "work_type": "remote",
+    "employment_type": "full-time",
+    "min_salary": 2500000,
+    "locations": ["Remote", "Bangalore", "Noida", "Hyderabad"],
+    "india_locations": ["bangalore", "noida", "gurugram", "hyderabad", "delhi"],
+    "avoid": ["on-site only", "contract only", "junior roles"]
+  },
+
+  "experience": [
+    {
+      "title": "Senior Software Engineer",
+      "company": "Current Company",
+      "duration": "2023 – Present",
+      "location": "City, India",
+      "highlights": [
+        "Built scalable REST APIs serving 1M+ requests/day",
+        "Reduced deployment time by 40% with CI/CD pipelines",
+        "Led migration from monolith to microservices"
+      ]
+    },
+    {
+      "title": "Software Engineer",
+      "company": "Previous Company",
+      "duration": "2021 – 2023",
+      "location": "City, India",
+      "highlights": [
+        "Engineered real-time features using WebSockets",
+        "Implemented Redis caching reducing DB latency by 30%"
+      ]
+    }
+  ],
+
+  "education": {
+    "degree": "B.Tech / B.E. in Computer Science",
+    "university": "Your University",
+    "location": "City, India",
+    "year": 2021
+  },
+
+  "summary": "Senior Software Engineer with 5+ years of experience building scalable web and mobile applications. Specialized in Node.js, TypeScript, React, and React Native."
+}

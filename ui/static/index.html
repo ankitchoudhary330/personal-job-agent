@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Job Agent — Ankit Choudhary</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --card: #1a1d27;
+      --card2: #22263a;
+      --border: #2e3250;
+      --accent: #4f8ef7;
+      --accent2: #7c3aed;
+      --green: #22c55e;
+      --yellow: #f59e0b;
+      --red: #ef4444;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --radius: 12px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Layout ── */
+    .layout { display: flex; height: 100vh; overflow: hidden; }
+
+    .sidebar {
+      width: 220px;
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .logo {
+      padding: 20px 16px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .logo h1 { font-size: 15px; font-weight: 700; color: var(--accent); }
+    .logo p  { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .nav { padding: 12px 8px; flex: 1; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--muted);
+      transition: all .15s;
+      margin-bottom: 2px;
+    }
+    .nav-item:hover  { background: var(--card2); color: var(--text); }
+    .nav-item.active { background: var(--accent2); color: #fff; }
+    .nav-item .icon  { font-size: 16px; width: 20px; text-align: center; }
+
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .topbar {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+    }
+    .topbar h2 { font-size: 16px; font-weight: 600; }
+    .topbar .badge {
+      background: var(--accent2);
+      color: #fff;
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    /* ── Tab panels ── */
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin-bottom: 14px;
+    }
+
+    /* ── Form elements ── */
+    .form-row { display: flex; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    .form-group { display: flex; flex-direction: column; flex: 1; min-width: 160px; }
+    .form-group label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 9px 12px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color .15s;
+      font-family: inherit;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus { border-color: var(--accent); }
+    .form-group textarea { resize: vertical; min-height: 90px; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: opacity .15s, transform .1s;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-purple  { background: var(--accent2); color: #fff; }
+    .btn-green   { background: var(--green); color: #fff; }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover { background: var(--card2); }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+    /* ── Terminal / Log ── */
+    .terminal {
+      background: #0d0f14;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      max-height: 320px;
+      overflow-y: auto;
+      margin-top: 14px;
+    }
+    .log-info    { color: #60a5fa; }
+    .log-success { color: var(--green); }
+    .log-warn    { color: var(--yellow); }
+    .log-error   { color: var(--red); }
+    .log-muted   { color: var(--muted); }
+
+    /* ── Job Cards ── */
+    .job-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .job-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      transition: border-color .2s;
+      position: relative;
+    }
+    .job-card:hover { border-color: var(--accent); }
+    .job-card.selected { border-color: var(--green); background: #0d2017; }
+
+    .job-score {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .score-high   { background: #14532d; color: var(--green); }
+    .score-mid    { background: #451a03; color: var(--yellow); }
+    .score-low    { background: #450a0a; color: var(--red); }
+
+    .job-title   { font-size: 14px; font-weight: 600; margin-bottom: 4px; padding-right: 60px; }
+    .job-company { font-size: 13px; color: var(--accent); margin-bottom: 8px; }
+    .job-meta    { font-size: 12px; color: var(--muted); margin-bottom: 10px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .job-reason  { font-size: 12px; color: #94a3b8; margin-bottom: 12px; font-style: italic; }
+    .job-tags    { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .tag {
+      font-size: 11px;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 8px;
+      color: var(--muted);
+    }
+    .job-actions { display: flex; gap: 8px; }
+
+    /* ── Tracker table ── */
+    .table-wrap { overflow-x: auto; margin-top: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #1e2235;
+      vertical-align: middle;
+    }
+    tr:hover td { background: var(--card2); }
+    .status-badge {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+    .s-applied      { background:#1e3a5f; color:#60a5fa; }
+    .s-phone_screen { background:#1c2e1e; color:#4ade80; }
+    .s-interview    { background:#2d1f00; color:#fbbf24; }
+    .s-offer        { background:#14532d; color:#22c55e; }
+    .s-rejected     { background:#450a0a; color:#f87171; }
+    .s-withdrawn    { background:#1e1e2e; color:#94a3b8; }
+
+    /* ── Stats row ── */
+    .stats-row { display: flex; gap: 14px; margin-bottom: 20px; flex-wrap: wrap; }
+    .stat-card {
+      flex: 1;
+      min-width: 110px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: center;
+    }
+    .stat-num   { font-size: 28px; font-weight: 700; color: var(--accent); }
+    .stat-label { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+    /* ── Output box ── */
+    .output-box {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      font-size: 13px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      margin-top: 14px;
+      min-height: 80px;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    /* ── Progress bar ── */
+    .progress-bar {
+      background: var(--card2);
+      border-radius: 20px;
+      height: 6px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 20px;
+      transition: width .3s;
+    }
+
+    /* ── Spinner ── */
+    .spinner {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .6s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Empty state ── */
+    .empty {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--muted);
+    }
+    .empty .icon { font-size: 36px; margin-bottom: 10px; }
+    .empty p { font-size: 13px; }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 13px;
+      display: none;
+      z-index: 999;
+      box-shadow: 0 8px 32px rgba(0,0,0,.4);
+    }
+    #toast.show { display: block; animation: fadeUp .3s ease; }
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(10px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    /* ── Modal ── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      width: 480px;
+      max-width: 95vw;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal h3 { font-size: 16px; margin-bottom: 16px; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+    /* scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="logo">
+      <h1>🤖 Job Agent</h1>
+      <p>Ankit Choudhary</p>
+    </div>
+    <nav class="nav">
+      <div class="nav-item active" onclick="switchTab('naukri')" id="nav-naukri">
+        <span class="icon">🇮🇳</span> Naukri Apply
+      </div>
+      <div class="nav-item" onclick="switchTab('search')" id="nav-search">
+        <span class="icon">🔍</span> Job Search
+      </div>
+      <div class="nav-item" onclick="switchTab('tailor')" id="nav-tailor">
+        <span class="icon">✍️</span> Resume Tailor
+      </div>
+      <div class="nav-item" onclick="switchTab('tracker')" id="nav-tracker">
+        <span class="icon">📋</span> Tracker
+      </div>
+      <div class="nav-item" onclick="switchTab('interview')" id="nav-interview">
+        <span class="icon">🎯</span> Interview Prep
+      </div>
+      <div class="nav-item" onclick="switchTab('email')" id="nav-email">
+        <span class="icon">📧</span> Email Writer
+      </div>
+      <div class="nav-item" onclick="switchTab('settings')" id="nav-settings">
+        <span class="icon">⚙️</span> Settings
+      </div>
+    </nav>
+  </aside>
+
+  <!-- ── Main ── -->
+  <div class="main">
+    <div class="topbar">
+      <h2 id="page-title">🇮🇳 Naukri Auto-Apply</h2>
+      <span class="badge">llama3.2 · offline</span>
+    </div>
+
+    <div class="content">
+
+      <!-- ═══════════════════════════════════════
+           PANEL 1 — NAUKRI APPLY
+      ═══════════════════════════════════════ -->
+      <div class="panel active" id="panel-naukri">
+        <div class="card">
+          <div class="card-title">Search Settings</div>
+          <div class="form-row">
+
+            <div class="form-group">
+              <label>Role</label>
+              <select id="n-role-select" onchange="onRoleSelect()">
+                <option value="">── Pick a role ──</option>
+                <optgroup label="Full-Stack">
+                  <option value="Senior Full-Stack Developer">Senior Full-Stack Developer</option>
+                  <option value="Full-Stack Engineer">Full-Stack Engineer</option>
+                  <option value="Senior Software Engineer">Senior Software Engineer</option>
+                </optgroup>
+                <optgroup label="Backend">
+                  <option value="Senior Backend Engineer">Senior Backend Engineer</option>
+                  <option value="Node.js Developer">Node.js Developer</option>
+                  <option value="Backend Engineer Node.js TypeScript">Backend Engineer Node.js TypeScript</option>
+                  <option value="Python FastAPI Developer">Python FastAPI Developer</option>
+                </optgroup>
+                <optgroup label="Mobile">
+                  <option value="Senior React Native Developer">Senior React Native Developer</option>
+                  <option value="Mobile Application Engineer">Mobile Application Engineer</option>
+                  <option value="React Native Engineer iOS Android">React Native Engineer iOS Android</option>
+                </optgroup>
+                <optgroup label="Frontend">
+                  <option value="Senior React Developer">Senior React Developer</option>
+                  <option value="Frontend Engineer React TypeScript">Frontend Engineer React TypeScript</option>
+                </optgroup>
+                <optgroup label="Custom">
+                  <option value="__custom__">✏️  Type custom role…</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <div class="form-group" id="n-custom-group" style="display:none">
+              <label>Custom Role</label>
+              <input id="n-custom-role" type="text" placeholder="e.g. Staff Engineer" />
+            </div>
+
+            <div class="form-group">
+              <label>Location</label>
+              <select id="n-location-select" onchange="onLocationSelect()">
+                <option value="bangalore">Bangalore</option>
+                <option value="noida">Noida</option>
+                <option value="gurugram">Gurugram</option>
+                <option value="hyderabad">Hyderabad</option>
+                <option value="delhi">Delhi</option>
+                <option value="mumbai">Mumbai</option>
+                <option value="pune">Pune</option>
+                <option value="chennai">Chennai</option>
+                <option value="remote">Remote</option>
+                <option value="__custom__">✏️  Type custom…</option>
+              </select>
+            </div>
+
+            <div class="form-group" id="n-custom-loc-group" style="display:none">
+              <label>Custom Location</label>
+              <input id="n-custom-location" type="text" placeholder="e.g. Kolkata" />
+            </div>
+
+            <div class="form-group" style="max-width:110px">
+              <label>Scan limit</label>
+              <input id="n-limit" type="number" value="10" min="1" max="30" />
+            </div>
+            <div class="form-group" style="max-width:120px">
+              <label>Min score (1–10)</label>
+              <input id="n-minscore" type="number" value="6" min="1" max="10" />
+            </div>
+
+          </div>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+            <button class="btn btn-purple" onclick="naukriSearch()" id="btn-nsearch">
+              🔍 Search Jobs
+            </button>
+            <button class="btn btn-green" onclick="naukriApplyAll()" id="btn-napply" disabled>
+              ⚡ Apply to Selected
+            </button>
+            <span id="n-status" style="font-size:12px; color:var(--muted)"></span>
+          </div>
+        </div>
+
+        <!-- Log -->
+        <div class="card">
+          <div class="card-title">Live Log</div>
+          <div class="terminal" id="n-log">
+            <span class="log-muted">Ready. Click "Search Jobs" to start.</span>
+          </div>
+        </div>
+
+        <!-- Job results -->
+        <div id="n-results"></div>
+      </div>
+
+
+      <!-- ═══════════════════════════════════════
+           PANEL 2 — JOB SEARCH
+      ═══════════════════════════════════════ -->
+      <div class="panel" id="panel-search">
+        <div class="card">
+          <div class="card-title">Search Settings</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Source</label>
+              <select id="s-source">
+                <option value="all">All (Web + LinkedIn + Shine)</option>
+                <option value="web">Web (DuckDuckGo)</option>
+                <option value="linkedin">LinkedIn</option>
+                <option value="naukri">India (Shine.com)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Role</label>
+              <select id="s-role-select" onchange="onSearchRoleSelect()">
+                <option value="">── Auto from profile ──</option>
+                <optgroup label="Full-Stack">
+                  <option value="Senior Full-Stack Developer">Senior Full-Stack Developer</option>
+                  <option value="Full-Stack Engineer">Full-Stack Engineer</option>
+                  <option value="Senior Software Engineer">Senior Software Engineer</option>
+                </optgroup>
+                <optgroup label="Backend">
+                  <option value="Senior Backend Engineer">Senior Backend Engineer</option>
+                  <option value="Node.js Developer">Node.js Developer</option>
+                  <option value="Python FastAPI Developer">Python FastAPI Developer</option>
+                </optgroup>
+                <optgroup label="Mobile">
+                  <option value="Senior React Native Developer">Senior React Native Developer</option>
+                  <option value="Mobile Application Engineer">Mobile Application Engineer</option>
+                </optgroup>
+                <optgroup label="Frontend">
+                  <option value="Senior React Developer">Senior React Developer</option>
+                  <option value="Frontend Engineer React TypeScript">Frontend Engineer React TypeScript</option>
+                </optgroup>
+                <optgroup label="Custom">
+                  <option value="__custom__">✏️  Type custom role…</option>
+                </optgroup>
+              </select>
+            </div>
+            <div class="form-group" id="s-custom-role-group" style="display:none">
+              <label>Custom Keywords</label>
+              <input id="s-query" type="text" placeholder="e.g. Staff Engineer" />
+            </div>
+            <div class="form-group" style="max-width:120px">
+              <label>Top results</label>
+              <input id="s-topn" type="number" value="5" min="1" max="20" />
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="searchJobs()" id="btn-search">
+            🔍 Search
+          </button>
+        </div>
+        <div class="card">
+          <div class="card-title">Live Log</div>
+          <div class="terminal" id="s-log">
+            <span class="log-muted">Ready.</span>
+          </div>
+        </div>
+        <div id="s-results"></div>
+      </div>
+
+
+      <!-- ═══════════════════════════════════════
+           PANEL 3 — RESUME TAILOR
+      ═══════════════════════════════════════ -->
+      <div class="panel" id="panel-tailor">
+        <div class="card">
+          <div class="card-title">Job Details</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Job Title</label>
+              <input id="t-title" type="text" placeholder="e.g. Senior Node.js Engineer" />
+            </div>
+            <div class="form-group">
+              <label>Company</label>
+              <input id="t-company" type="text" placeholder="e.g. Flipkart" />
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:14px">
+            <label>Job Description</label>
+            <textarea id="t-jd" rows="6" placeholder="Paste the full job description here..."></textarea>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="tailorDoc('resume')">✍️ Tailor Resume</button>
+            <button class="btn btn-purple" onclick="tailorDoc('cover')">📝 Cover Letter</button>
+            <button class="btn btn-green"  onclick="tailorDoc('both')">⚡ Both</button>
+          </div>
+        </div>
+        <div id="t-output"></div>
+      </div>
+
+
+      <!-- ═══════════════════════════════════════
+           PANEL 4 — TRACKER
+      ═══════════════════════════════════════ -->
+      <div class="panel" id="panel-tracker">
+        <div id="tracker-stats" class="stats-row"></div>
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px">
+            <div class="card-title" style="margin:0">Applications</div>
+            <button class="btn btn-outline btn-sm" onclick="showAddModal()">+ Add Manual</button>
+          </div>
+          <div class="table-wrap" id="tracker-table"></div>
+        </div>
+      </div>
+
+
+      <!-- ═══════════════════════════════════════
+           PANEL 5 — INTERVIEW PREP
+      ═══════════════════════════════════════ -->
+      <div class="panel" id="panel-interview">
+        <div class="card">
+          <div class="card-title">Interview Settings</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Job Title</label>
+              <input id="i-title" type="text" value="Senior Full-Stack Developer" />
+            </div>
+            <div class="form-group">
+              <label>Company</label>
+              <input id="i-company" type="text" placeholder="e.g. Razorpay" />
+            </div>
+            <div class="form-group" style="max-width:120px">
+              <label>Questions</label>
+              <input id="i-num" type="number" value="10" min="5" max="20" />
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:14px">
+            <label>Job Description (optional)</label>
+            <textarea id="i-jd" rows="3" placeholder="Paste JD for more targeted questions..."></textarea>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="interviewAction('questions')">🎯 Generate Questions</button>
+            <button class="btn btn-purple" onclick="interviewAction('research')">🔎 Research Company</button>
+          </div>
+        </div>
+        <div id="i-output"></div>
+      </div>
+
+
+      <!-- ═══════════════════════════════════════
+           PANEL 6 — EMAIL WRITER
+      ═══════════════════════════════════════ -->
+      <div class="panel" id="panel-email">
+        <div class="card">
+          <div class="card-title">Email Type</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Type</label>
+              <select id="e-type" onchange="updateEmailForm()">
+                <option value="followup">Follow-up after applying</option>
+                <option value="thankyou">Thank-you after interview</option>
+                <option value="outreach">Recruiter cold outreach</option>
+                <option value="negotiate">Salary negotiation</option>
+              </select>
+            </div>
+          </div>
+          <div id="email-fields"></div>
+          <button class="btn btn-primary" onclick="writeEmail()">📧 Generate Email</button>
+        </div>
+        <div id="e-output"></div>
+      </div>
+
+      <!-- ═══════════════════════════════════════
+           PANEL 7 — SETTINGS
+      ═══════════════════════════════════════ -->
+      <div class="panel" id="panel-settings">
+
+        <!-- LinkedIn Setup -->
+        <div class="card">
+          <div class="card-title">🔗 LinkedIn Connection</div>
+
+          <div id="li-status-box" style="display:flex; align-items:center; gap:10px; margin-bottom:16px; padding:12px; background:var(--card2); border-radius:8px; border:1px solid var(--border)">
+            <span id="li-status-dot" style="font-size:20px">⏳</span>
+            <div>
+              <div id="li-status-text" style="font-size:13px; font-weight:600">Checking status...</div>
+              <div id="li-status-sub" style="font-size:12px; color:var(--muted)"></div>
+            </div>
+          </div>
+
+          <div style="background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:14px; margin-bottom:16px; font-size:12px; line-height:1.8; color:var(--muted)">
+            <strong style="color:var(--text)">How to get your li_at cookie (30 seconds):</strong><br>
+            1. Open Chrome → go to <strong>linkedin.com</strong> (already logged in)<br>
+            2. Press <kbd style="background:#333;padding:2px 6px;border-radius:4px;color:#fff">F12</kbd> → click <strong>Application</strong> tab<br>
+            3. Left panel → <strong>Cookies</strong> → <strong>https://www.linkedin.com</strong><br>
+            4. Find cookie named <strong style="color:var(--accent)">li_at</strong> → copy the <strong>Value</strong>
+          </div>
+
+          <div class="form-group" style="margin-bottom:14px">
+            <label>Paste li_at cookie value</label>
+            <input id="li-cookie-input" type="password" placeholder="AQEDATxxxxxxxxxxxxxxx..." />
+          </div>
+
+          <div style="display:flex; gap:10px; align-items:center">
+            <button class="btn btn-primary" onclick="setupLinkedin()" id="btn-li-setup">
+              🔗 Connect LinkedIn
+            </button>
+            <span id="li-setup-status" style="font-size:12px; color:var(--muted)"></span>
+          </div>
+        </div>
+
+        <!-- Naukri Setup -->
+        <div class="card">
+          <div class="card-title">🇮🇳 Naukri Credentials (optional)</div>
+          <p style="font-size:12px; color:var(--muted); margin-bottom:14px">
+            If set, the agent logs into Naukri automatically. Otherwise it will ask you to log in when Chrome opens.
+          </p>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Naukri Email</label>
+              <input id="naukri-email-input" type="email" placeholder="you@email.com" />
+            </div>
+            <div class="form-group">
+              <label>Naukri Password</label>
+              <input id="naukri-pass-input" type="password" placeholder="••••••••" />
+            </div>
+          </div>
+          <button class="btn btn-outline" onclick="saveNaukriCreds()">💾 Save to .env</button>
+        </div>
+
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /layout -->
+
+
+<!-- ── Add Application Modal ── -->
+<div class="modal-overlay" id="add-modal">
+  <div class="modal">
+    <h3>➕ Log Application</h3>
+    <div class="form-group" style="margin-bottom:12px">
+      <label>Company</label>
+      <input id="m-company" type="text" placeholder="Company name" />
+    </div>
+    <div class="form-group" style="margin-bottom:12px">
+      <label>Role</label>
+      <input id="m-role" type="text" placeholder="Job title" />
+    </div>
+    <div class="form-group" style="margin-bottom:12px">
+      <label>URL (optional)</label>
+      <input id="m-url" type="text" placeholder="Job listing URL" />
+    </div>
+    <div class="form-group" style="margin-bottom:12px">
+      <label>Notes</label>
+      <input id="m-notes" type="text" placeholder="Any notes..." />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-green" onclick="addApplication()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast ── -->
+<div id="toast"></div>
+
+
+<script>
+// ══════════════════════════════════════════════════════
+//  State
+// ══════════════════════════════════════════════════════
+let foundJobs    = [];
+let selectedJobs = new Set();
+let ws           = null;
+
+// ══════════════════════════════════════════════════════
+//  Role / Location dropdown helpers
+// ══════════════════════════════════════════════════════
+function onRoleSelect() {
+  const val = document.getElementById('n-role-select').value;
+  const customGroup = document.getElementById('n-custom-group');
+  if (val === '__custom__') {
+    customGroup.style.display = 'flex';
+    document.getElementById('n-custom-role').focus();
+  } else {
+    customGroup.style.display = 'none';
+  }
+}
+
+function onLocationSelect() {
+  const val = document.getElementById('n-location-select').value;
+  const customGroup = document.getElementById('n-custom-loc-group');
+  if (val === '__custom__') {
+    customGroup.style.display = 'flex';
+    document.getElementById('n-custom-location').focus();
+  } else {
+    customGroup.style.display = 'none';
+  }
+}
+
+function onSearchRoleSelect() {
+  const val = document.getElementById('s-role-select').value;
+  const customGroup = document.getElementById('s-custom-role-group');
+  if (val === '__custom__') {
+    customGroup.style.display = 'flex';
+    document.getElementById('s-query').focus();
+  } else {
+    customGroup.style.display = 'none';
+  }
+}
+
+function getSelectedRole() {
+  const sel = document.getElementById('n-role-select').value;
+  if (sel === '__custom__' || sel === '')
+    return document.getElementById('n-custom-role')?.value?.trim() || 'Senior Full-Stack Developer';
+  return sel;
+}
+
+function getSelectedLocation() {
+  const sel = document.getElementById('n-location-select').value;
+  if (sel === '__custom__' || sel === '')
+    return document.getElementById('n-custom-location')?.value?.trim() || 'bangalore';
+  return sel;
+}
+
+function getSearchQuery() {
+  const sel = document.getElementById('s-role-select').value;
+  if (sel === '__custom__' || sel === '')
+    return document.getElementById('s-query')?.value?.trim() || '';
+  return sel;
+}
+
+// ══════════════════════════════════════════════════════
+//  Navigation
+// ══════════════════════════════════════════════════════
+const TAB_TITLES = {
+  naukri:    '🇮🇳 Naukri Auto-Apply',
+  search:    '🔍 Job Search',
+  tailor:    '✍️ Resume Tailor',
+  tracker:   '📋 Application Tracker',
+  interview: '🎯 Interview Prep',
+  email:     '📧 Email Writer',
+  settings:  '⚙️ Settings',
+};
+
+function switchTab(tab) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+  document.getElementById('nav-' + tab).classList.add('active');
+  document.getElementById('page-title').textContent = TAB_TITLES[tab];
+  if (tab === 'tracker') loadTracker();
+  if (tab === 'email')   updateEmailForm();
+  if (tab === 'settings') checkLinkedinStatus();
+}
+
+// ══════════════════════════════════════════════════════
+//  WebSocket log helper
+// ══════════════════════════════════════════════════════
+function appendLog(elId, msg, type='info') {
+  const el = document.getElementById(elId);
+  const line = document.createElement('div');
+  line.className = 'log-' + type;
+  line.textContent = '› ' + msg;
+  el.appendChild(line);
+  el.scrollTop = el.scrollHeight;
+}
+
+function clearLog(elId) {
+  document.getElementById(elId).innerHTML = '';
+}
+
+// ══════════════════════════════════════════════════════
+//  NAUKRI — Search
+// ══════════════════════════════════════════════════════
+async function naukriSearch() {
+  const keywords = getSelectedRole();
+  const location = getSelectedLocation();
+  const limit    = parseInt(document.getElementById('n-limit').value) || 10;
+  const minScore = parseInt(document.getElementById('n-minscore').value) || 6;
+
+  clearLog('n-log');
+  document.getElementById('n-results').innerHTML = '';
+  document.getElementById('btn-nsearch').disabled = true;
+  document.getElementById('btn-napply').disabled  = true;
+  foundJobs    = [];
+  selectedJobs = new Set();
+
+  appendLog('n-log', `Searching Naukri: "${keywords}" in "${location}"...`, 'info');
+  document.getElementById('n-status').textContent = 'Searching…';
+
+  try {
+    const res = await fetch('/api/naukri/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ keywords, location, limit, min_score: minScore }),
+    });
+    const data = await res.json();
+
+    if (data.error) {
+      appendLog('n-log', 'Error: ' + data.error, 'error');
+      document.getElementById('n-status').textContent = 'Error';
+      return;
+    }
+
+    foundJobs = data.jobs || [];
+    appendLog('n-log', `Found ${foundJobs.length} jobs. Scored by llama3.2.`, 'success');
+    document.getElementById('n-status').textContent = `${foundJobs.length} jobs found`;
+
+    renderNaukriJobs(foundJobs, minScore);
+    document.getElementById('btn-napply').disabled = false;
+  } catch(e) {
+    appendLog('n-log', 'Request failed: ' + e.message, 'error');
+  } finally {
+    document.getElementById('btn-nsearch').disabled = false;
+  }
+}
+
+function renderNaukriJobs(jobs, minScore) {
+  if (!jobs.length) {
+    document.getElementById('n-results').innerHTML =
+      '<div class="empty"><div class="icon">🔍</div><p>No jobs found. Try different keywords or location.</p></div>';
+    return;
+  }
+
+  const html = `
+    <div class="card">
+      <div class="card-title">Results — ${jobs.length} jobs (select to apply)</div>
+      <div class="job-grid">
+        ${jobs.map((j, i) => {
+          const score = j.score || 0;
+          const sc    = score >= 7 ? 'score-high' : score >= 5 ? 'score-mid' : 'score-low';
+          const auto  = score >= minScore;
+          return `
+            <div class="job-card ${auto ? 'selected' : ''}" id="jcard-${i}" onclick="toggleJob(${i})">
+              <div class="job-score ${sc}">${score}/10</div>
+              <div class="job-title">${j.title}</div>
+              <div class="job-company">${j.company || '—'}</div>
+              <div class="job-meta">
+                <span>📍 ${j.location || '—'}</span>
+                <span>🕐 ${j.exp || '—'}</span>
+              </div>
+              <div class="job-reason">${j.reason || ''}</div>
+              ${j.tags && j.tags.length ? `<div class="job-tags">${j.tags.slice(0,4).map(t=>`<span class="tag">${t}</span>`).join('')}</div>` : ''}
+              <div class="job-actions">
+                <a href="${j.url}" target="_blank" class="btn btn-outline btn-sm" onclick="event.stopPropagation()">View Job ↗</a>
+                <button class="btn btn-sm ${auto ? 'btn-green' : 'btn-outline'}" id="sel-${i}" onclick="event.stopPropagation(); toggleJob(${i})">
+                  ${auto ? '✓ Selected' : 'Select'}
+                </button>
+              </div>
+            </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+
+  document.getElementById('n-results').innerHTML = html;
+
+  // Auto-select jobs above min score
+  jobs.forEach((j, i) => {
+    if ((j.score || 0) >= minScore) selectedJobs.add(i);
+  });
+  updateApplyBtn();
+}
+
+function toggleJob(i) {
+  if (selectedJobs.has(i)) {
+    selectedJobs.delete(i);
+    document.getElementById('jcard-' + i).classList.remove('selected');
+    const btn = document.getElementById('sel-' + i);
+    btn.textContent = 'Select';
+    btn.className = 'btn btn-sm btn-outline';
+  } else {
+    selectedJobs.add(i);
+    document.getElementById('jcard-' + i).classList.add('selected');
+    const btn = document.getElementById('sel-' + i);
+    btn.textContent = '✓ Selected';
+    btn.className = 'btn btn-sm btn-green';
+  }
+  updateApplyBtn();
+}
+
+function updateApplyBtn() {
+  const btn = document.getElementById('btn-napply');
+  btn.disabled = selectedJobs.size === 0;
+  btn.textContent = selectedJobs.size > 0
+    ? `⚡ Apply to ${selectedJobs.size} Job${selectedJobs.size > 1 ? 's' : ''}`
+    : '⚡ Apply to Selected';
+}
+
+// ══════════════════════════════════════════════════════
+//  NAUKRI — Apply
+// ══════════════════════════════════════════════════════
+async function naukriApplyAll() {
+  if (selectedJobs.size === 0) return;
+
+  const jobs = [...selectedJobs].map(i => foundJobs[i]);
+
+  clearLog('n-log');
+  appendLog('n-log', `Starting auto-apply for ${jobs.length} job(s)...`, 'info');
+  appendLog('n-log', 'Chrome will open. Log into Naukri if prompted.', 'warn');
+
+  document.getElementById('btn-napply').disabled  = true;
+  document.getElementById('btn-nsearch').disabled = true;
+
+  try {
+    const res = await fetch('/api/naukri/apply', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jobs }),
+    });
+
+    // Stream progress via event-source or poll
+    const reader = res.body.getReader();
+    const dec    = new TextDecoder();
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const text = dec.decode(value);
+      text.split('\n').forEach(line => {
+        if (!line.trim()) return;
+        try {
+          const ev = JSON.parse(line);
+          const type = ev.type === 'success' ? 'success'
+                     : ev.type === 'error'   ? 'error'
+                     : ev.type === 'warn'    ? 'warn'
+                     : 'info';
+          appendLog('n-log', ev.msg, type);
+        } catch { appendLog('n-log', line, 'info'); }
+      });
+    }
+
+    appendLog('n-log', 'Done! Check the Tracker tab for results.', 'success');
+    toast('✅ Applications submitted!');
+  } catch(e) {
+    appendLog('n-log', 'Error: ' + e.message, 'error');
+  } finally {
+    document.getElementById('btn-napply').disabled  = false;
+    document.getElementById('btn-nsearch').disabled = false;
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  JOB SEARCH
+// ══════════════════════════════════════════════════════
+async function searchJobs() {
+  const source = document.getElementById('s-source').value;
+  const query  = getSearchQuery();
+  const topn   = parseInt(document.getElementById('s-topn').value) || 5;
+
+  clearLog('s-log');
+  document.getElementById('s-results').innerHTML = '';
+  document.getElementById('btn-search').disabled = true;
+  appendLog('s-log', `Searching [${source}]...`, 'info');
+
+  try {
+    const res  = await fetch('/api/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ source, query, top_n: topn }),
+    });
+    const data = await res.json();
+
+    if (data.error) { appendLog('s-log', data.error, 'error'); return; }
+
+    const jobs = data.jobs || [];
+    appendLog('s-log', `Done. ${jobs.length} results.`, 'success');
+
+    if (!jobs.length) {
+      document.getElementById('s-results').innerHTML =
+        '<div class="empty"><div class="icon">🔍</div><p>No results found.</p></div>';
+      return;
+    }
+
+    const html = `<div class="job-grid">${jobs.map(j => {
+      const score = j.score || 0;
+      const sc    = score >= 7 ? 'score-high' : score >= 5 ? 'score-mid' : 'score-low';
+      const src   = j.source === 'linkedin' ? '🔗' : j.source === 'naukri' ? '🇮🇳' : '🌐';
+      return `
+        <div class="job-card">
+          <div class="job-score ${sc}">${score}/10</div>
+          <div class="job-title">${src} ${j.title}</div>
+          <div class="job-company">${j.company || '—'}</div>
+          <div class="job-meta"><span>📍 ${j.location || '—'}</span></div>
+          <div class="job-reason">${j.reason || ''}</div>
+          <div class="job-actions">
+            <a href="${j.url}" target="_blank" class="btn btn-outline btn-sm">View ↗</a>
+          </div>
+        </div>`;
+    }).join('')}</div>`;
+    document.getElementById('s-results').innerHTML = html;
+  } catch(e) {
+    appendLog('s-log', e.message, 'error');
+  } finally {
+    document.getElementById('btn-search').disabled = false;
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  RESUME TAILOR
+// ══════════════════════════════════════════════════════
+async function tailorDoc(type) {
+  const title   = document.getElementById('t-title').value.trim();
+  const company = document.getElementById('t-company').value.trim();
+  const jd      = document.getElementById('t-jd').value.trim();
+
+  if (!title || !company) { toast('Enter job title and company'); return; }
+
+  document.getElementById('t-output').innerHTML =
+    '<div class="card"><div style="display:flex;align-items:center;gap:10px;color:var(--muted)"><span class="spinner"></span> Generating with llama3.2...</div></div>';
+
+  try {
+    const res  = await fetch('/api/tailor', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, company, jd, type }),
+    });
+    const data = await res.json();
+
+    let html = '';
+    if (data.resume) html += `
+      <div class="card">
+        <div class="card-title">Tailored Resume <button class="btn btn-outline btn-sm" style="float:right" onclick="copyText('resume-out')">Copy</button></div>
+        <div class="output-box" id="resume-out">${data.resume}</div>
+      </div>`;
+    if (data.cover) html += `
+      <div class="card">
+        <div class="card-title">Cover Letter <button class="btn btn-outline btn-sm" style="float:right" onclick="copyText('cover-out')">Copy</button></div>
+        <div class="output-box" id="cover-out">${data.cover}</div>
+      </div>`;
+
+    document.getElementById('t-output').innerHTML = html || '<p style="color:var(--muted)">No output</p>';
+  } catch(e) {
+    document.getElementById('t-output').innerHTML = `<div class="card" style="color:var(--red)">${e.message}</div>`;
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  TRACKER
+// ══════════════════════════════════════════════════════
+async function loadTracker() {
+  try {
+    const res  = await fetch('/api/tracker');
+    const data = await res.json();
+    renderTracker(data.applications || []);
+  } catch(e) { console.error(e); }
+}
+
+function renderTracker(apps) {
+  const counts = {};
+  ['applied','phone_screen','interview','offer','rejected','withdrawn']
+    .forEach(s => counts[s] = apps.filter(a => a.status === s).length);
+
+  document.getElementById('tracker-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-num">${apps.length}</div><div class="stat-label">Total</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:#60a5fa">${counts.applied}</div><div class="stat-label">Applied</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:#4ade80">${counts.phone_screen}</div><div class="stat-label">Phone Screen</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:#fbbf24">${counts.interview}</div><div class="stat-label">Interview</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:#22c55e">${counts.offer}</div><div class="stat-label">Offer</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:#f87171">${counts.rejected}</div><div class="stat-label">Rejected</div></div>
+  `;
+
+  if (!apps.length) {
+    document.getElementById('tracker-table').innerHTML =
+      '<div class="empty"><div class="icon">📋</div><p>No applications yet. Apply to jobs to see them here.</p></div>';
+    return;
+  }
+
+  document.getElementById('tracker-table').innerHTML = `
+    <table>
+      <thead><tr>
+        <th>#</th><th>Company</th><th>Role</th><th>Status</th>
+        <th>Applied</th><th>Updated</th><th>Notes</th><th></th>
+      </tr></thead>
+      <tbody>
+        ${apps.map(a => `
+          <tr>
+            <td style="color:var(--muted)">${a.id}</td>
+            <td style="font-weight:600">${a.company}</td>
+            <td>${a.role}</td>
+            <td><span class="status-badge s-${a.status}">${a.status.replace('_',' ')}</span></td>
+            <td style="color:var(--muted)">${a.applied_date}</td>
+            <td style="color:var(--muted)">${a.last_updated}</td>
+            <td style="color:var(--muted);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${a.notes||''}">${a.notes||'—'}</td>
+            <td>
+              <select onchange="updateStatus('${a.company}', this.value)" style="background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:4px 8px;font-size:12px;cursor:pointer">
+                ${['applied','phone_screen','interview','offer','rejected','withdrawn']
+                  .map(s => `<option value="${s}" ${s===a.status?'selected':''}>${s.replace('_',' ')}</option>`).join('')}
+              </select>
+            </td>
+          </tr>`).join('')}
+      </tbody>
+    </table>`;
+}
+
+async function updateStatus(company, status) {
+  await fetch('/api/tracker/update', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ company, status }),
+  });
+  toast(`Updated ${company} → ${status}`);
+  loadTracker();
+}
+
+function showAddModal() {
+  document.getElementById('add-modal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('add-modal').classList.remove('open');
+}
+async function addApplication() {
+  const company = document.getElementById('m-company').value.trim();
+  const role    = document.getElementById('m-role').value.trim();
+  const url     = document.getElementById('m-url').value.trim();
+  const notes   = document.getElementById('m-notes').value.trim();
+  if (!company || !role) { toast('Company and role are required'); return; }
+  await fetch('/api/tracker/add', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ company, role, url, notes }),
+  });
+  closeModal();
+  toast('Application logged!');
+  loadTracker();
+}
+
+// ══════════════════════════════════════════════════════
+//  INTERVIEW PREP
+// ══════════════════════════════════════════════════════
+async function interviewAction(action) {
+  const title   = document.getElementById('i-title').value.trim();
+  const company = document.getElementById('i-company').value.trim();
+  const jd      = document.getElementById('i-jd').value.trim();
+  const num     = parseInt(document.getElementById('i-num').value) || 10;
+
+  document.getElementById('i-output').innerHTML =
+    '<div class="card"><div style="display:flex;align-items:center;gap:10px;color:var(--muted)"><span class="spinner"></span> Generating with llama3.2...</div></div>';
+
+  try {
+    const res  = await fetch('/api/interview', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, title, company, jd, num }),
+    });
+    const data = await res.json();
+    document.getElementById('i-output').innerHTML = `
+      <div class="card">
+        <div class="card-title">${action === 'questions' ? 'Interview Questions' : 'Company Research'}
+          <button class="btn btn-outline btn-sm" style="float:right" onclick="copyText('i-result')">Copy</button>
+        </div>
+        <div class="output-box" id="i-result">${data.result || 'No output'}</div>
+      </div>`;
+  } catch(e) {
+    document.getElementById('i-output').innerHTML = `<div class="card" style="color:var(--red)">${e.message}</div>`;
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  EMAIL WRITER
+// ══════════════════════════════════════════════════════
+function updateEmailForm() {
+  const type = document.getElementById('e-type').value;
+  const forms = {
+    followup: `
+      <div class="form-row">
+        <div class="form-group"><label>Company</label><input id="e-company" type="text" placeholder="Flipkart"/></div>
+        <div class="form-group"><label>Role</label><input id="e-role" type="text" placeholder="Senior Engineer"/></div>
+        <div class="form-group" style="max-width:150px"><label>Days since applied</label><input id="e-days" type="number" value="7"/></div>
+      </div>`,
+    thankyou: `
+      <div class="form-row">
+        <div class="form-group"><label>Interviewer Name</label><input id="e-interviewer" type="text" placeholder="Rahul Sharma"/></div>
+        <div class="form-group"><label>Company</label><input id="e-company" type="text"/></div>
+        <div class="form-group"><label>Role</label><input id="e-role" type="text"/></div>
+      </div>
+      <div class="form-group" style="margin-bottom:14px"><label>Topics discussed</label><input id="e-highlights" type="text" placeholder="Node.js architecture, Redis design..."/></div>`,
+    outreach: `
+      <div class="form-row">
+        <div class="form-group"><label>Recruiter Name</label><input id="e-recruiter" type="text" placeholder="Priya Singh"/></div>
+        <div class="form-group"><label>Company</label><input id="e-company" type="text"/></div>
+        <div class="form-group"><label>Target Role</label><input id="e-role" type="text"/></div>
+      </div>`,
+    negotiate: `
+      <div class="form-row">
+        <div class="form-group"><label>Company</label><input id="e-company" type="text"/></div>
+        <div class="form-group"><label>Role</label><input id="e-role" type="text"/></div>
+        <div class="form-group"><label>Offered (₹ LPA)</label><input id="e-offered" type="number" placeholder="20"/></div>
+        <div class="form-group"><label>Target (₹ LPA)</label><input id="e-target" type="number" placeholder="28"/></div>
+      </div>`,
+  };
+  document.getElementById('email-fields').innerHTML = forms[type] || '';
+}
+
+async function writeEmail() {
+  const type = document.getElementById('e-type').value;
+  const payload = { type };
+  ['company','role','days','interviewer','highlights','recruiter','offered','target']
+    .forEach(f => {
+      const el = document.getElementById('e-' + f);
+      if (el) payload[f] = el.value;
+    });
+
+  document.getElementById('e-output').innerHTML =
+    '<div class="card"><div style="display:flex;align-items:center;gap:10px;color:var(--muted)"><span class="spinner"></span> Writing email...</div></div>';
+
+  try {
+    const res  = await fetch('/api/email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    document.getElementById('e-output').innerHTML = `
+      <div class="card">
+        <div class="card-title">Generated Email
+          <button class="btn btn-outline btn-sm" style="float:right" onclick="copyText('e-result')">Copy</button>
+        </div>
+        <div class="output-box" id="e-result">${data.result || 'No output'}</div>
+      </div>`;
+  } catch(e) {
+    document.getElementById('e-output').innerHTML = `<div class="card" style="color:var(--red)">${e.message}</div>`;
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  Utilities
+// ══════════════════════════════════════════════════════
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+function copyText(elId) {
+  const text = document.getElementById(elId).textContent;
+  navigator.clipboard.writeText(text).then(() => toast('Copied to clipboard!'));
+}
+
+// ══════════════════════════════════════════════════════
+//  SETTINGS — LinkedIn setup
+// ══════════════════════════════════════════════════════
+async function checkLinkedinStatus() {
+  try {
+    const res  = await fetch('/api/linkedin/status');
+    const data = await res.json();
+    const dot  = document.getElementById('li-status-dot');
+    const txt  = document.getElementById('li-status-text');
+    const sub  = document.getElementById('li-status-sub');
+    if (data.connected) {
+      dot.textContent = '✅';
+      txt.textContent = 'LinkedIn Connected';
+      txt.style.color = 'var(--green)';
+      sub.textContent = 'Session active — LinkedIn search is working';
+    } else {
+      dot.textContent = '❌';
+      txt.textContent = 'LinkedIn Not Connected';
+      txt.style.color = 'var(--red)';
+      sub.textContent = 'Paste your li_at cookie below to connect';
+    }
+  } catch(e) {
+    console.error(e);
+  }
+}
+
+async function setupLinkedin() {
+  const val = document.getElementById('li-cookie-input').value.trim();
+  if (!val || val.length < 20) {
+    toast('⚠️ Please paste a valid li_at cookie value');
+    return;
+  }
+
+  const btn = document.getElementById('btn-li-setup');
+  const status = document.getElementById('li-setup-status');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Connecting...';
+  status.textContent = 'Saving session...';
+
+  try {
+    const res  = await fetch('/api/linkedin/setup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ li_at: val }),
+    });
+    const data = await res.json();
+
+    if (data.ok) {
+      toast('✅ LinkedIn connected!');
+      status.textContent = '';
+      document.getElementById('li-cookie-input').value = '';
+      checkLinkedinStatus();
+    } else {
+      toast('❌ ' + (data.error || 'Connection failed'));
+      status.textContent = data.error || 'Failed';
+    }
+  } catch(e) {
+    toast('Error: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '🔗 Connect LinkedIn';
+  }
+}
+
+async function saveNaukriCreds() {
+  const email = document.getElementById('naukri-email-input').value.trim();
+  const pass  = document.getElementById('naukri-pass-input').value.trim();
+  if (!email || !pass) { toast('Enter both email and password'); return; }
+  await fetch('/api/settings/naukri', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password: pass }),
+  });
+  toast('✅ Naukri credentials saved to .env');
+  document.getElementById('naukri-pass-input').value = '';
+}
+
+// Check LinkedIn status on load
+checkLinkedinStatus();
+
+// Load profile roles dynamically
+(async () => {
+  try {
+    const res     = await fetch('/api/profile');
+    const profile = await res.json();
+    const roles   = profile.target_roles || [];
+    const locs    = profile.job_preferences?.india_locations || [];
+
+    // Inject profile roles into both role dropdowns
+    ['n-role-select', 's-role-select'].forEach(id => {
+      const sel = document.getElementById(id);
+      if (!sel) return;
+      // Remove existing optgroups except Custom
+      [...sel.querySelectorAll('optgroup:not(:last-child)')].forEach(g => g.remove());
+      // Insert "From Your Profile" optgroup at top
+      const grp = document.createElement('optgroup');
+      grp.label = '⭐ Your Profile Roles';
+      roles.forEach(r => {
+        const opt = document.createElement('option');
+        opt.value = r;
+        opt.textContent = r;
+        grp.appendChild(opt);
+      });
+      sel.insertBefore(grp, sel.querySelector('optgroup, option[value="__custom__"]'));
+    });
+
+    // Inject profile locations into location dropdown
+    const locSel = document.getElementById('n-location-select');
+    if (locSel && locs.length) {
+      const grp = document.createElement('optgroup');
+      grp.label = '⭐ Your Profile Locations';
+      locs.forEach(l => {
+        // Check not already in list
+        if (!locSel.querySelector(`option[value="${l}"]`)) {
+          const opt = document.createElement('option');
+          opt.value = l;
+          opt.textContent = l.charAt(0).toUpperCase() + l.slice(1);
+          grp.appendChild(opt);
+        }
+      });
+      locSel.insertBefore(grp, locSel.firstChild);
+    }
+
+    // Set default selections
+    if (roles.length && document.getElementById('n-role-select')) {
+      document.getElementById('n-role-select').value = roles[0];
+    }
+  } catch(e) {
+    console.warn('Could not load profile:', e);
+  }
+})();
+</script>
+</body>
+</html>
